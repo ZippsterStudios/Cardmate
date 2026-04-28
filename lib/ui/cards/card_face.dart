@@ -43,7 +43,7 @@ class _CompactCardFace extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(card.artAsset, fit: BoxFit.cover),
+          Image.asset(_mobileArtAsset(card.artAsset), fit: BoxFit.cover),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -93,6 +93,11 @@ class _CompactCardFace extends StatelessWidget {
       ),
     );
   }
+}
+
+String _mobileArtAsset(String asset) {
+  return asset.replaceFirst(
+      'assets/images/cards/', 'assets/images/cards/mobile/');
 }
 
 class _CardIllustration extends StatelessWidget {

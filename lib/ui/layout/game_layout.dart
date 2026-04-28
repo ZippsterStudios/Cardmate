@@ -81,8 +81,8 @@ class GameLayout extends StatelessWidget {
   Widget _compact(BoxConstraints constraints) {
     const topHeight = 104.0;
     const capturedHeight = 54.0;
-    const minBottomHeight = 118.0;
-    const maxBottomHeight = 170.0;
+    const minBottomHeight = 112.0;
+    const maxBottomHeight = 148.0;
     const gap = 8.0;
     const horizontalPadding = 8.0;
     const verticalPadding = 8.0;

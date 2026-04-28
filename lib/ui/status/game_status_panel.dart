@@ -8,6 +8,7 @@ class GameStatusPanel extends StatelessWidget {
   final String turnLabel;
   final int turnNumber;
   final String message;
+  final String ruleDescription;
   final bool canDraw;
   final bool isGameOver;
   final bool botThinking;
@@ -21,6 +22,7 @@ class GameStatusPanel extends StatelessWidget {
     required this.turnLabel,
     required this.turnNumber,
     required this.message,
+    required this.ruleDescription,
     required this.canDraw,
     required this.isGameOver,
     required this.botThinking,
@@ -80,7 +82,7 @@ class GameStatusPanel extends StatelessWidget {
 
   Widget _compact(BoxConstraints constraints) {
     final cardWidth =
-        (constraints.maxWidth * 0.38).clamp(150.0, 230.0).toDouble();
+        (constraints.maxWidth * 0.3).clamp(128.0, 180.0).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -93,11 +95,11 @@ class GameStatusPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _TurnBadge(turnNumber: turnNumber, turnLabel: turnLabel),
-                    const SizedBox(height: 6),
                     Expanded(
-                      child: _StatusMessage(
-                        message: message,
+                      child: _InstructionBox(
+                        title: ruleDescription.isEmpty ? 'Status' : 'Card Rule',
+                        text:
+                            ruleDescription.isEmpty ? message : ruleDescription,
                         botThinking: botThinking,
                       ),
                     ),
@@ -144,6 +146,71 @@ class _RuleFrame extends StatelessWidget {
       padding: EdgeInsets.all(compact ? 8 : 14),
       borderWidth: compact ? 1.5 : 2,
       child: child,
+    );
+  }
+}
+
+class _InstructionBox extends StatelessWidget {
+  final String title;
+  final String text;
+  final bool botThinking;
+
+  const _InstructionBox({
+    required this.title,
+    required this.text,
+    required this.botThinking,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0x4423231B),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0x88D6A84B)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              children: [
+                if (botThinking) ...[
+                  const SizedBox.square(
+                    dimension: 13,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFD6B05F),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 3),
+            Text(
+              text,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFF5EBD5),
+                fontSize: 15,
+                height: 1.08,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

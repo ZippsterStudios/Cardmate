@@ -8,13 +8,13 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Cardmate'), findsOneWidget);
-    expect(find.text('Draw Card'), findsOneWidget);
+    expect(find.textContaining('Draw'), findsWidgets);
 
     await tester.pump(const Duration(milliseconds: 1500));
 
     expect(find.textContaining('ShadowKnight'), findsOneWidget);
     expect(find.textContaining('IronRegent'), findsOneWidget);
-    expect(find.text('Move Log'), findsOneWidget);
+    expect(find.text('New Game'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 3));

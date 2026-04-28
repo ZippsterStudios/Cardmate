@@ -1,0 +1,1 @@
+CODEDECK_BUILDS/Cardmate-debug.apk filter=lfs diff=lfs merge=lfs -text

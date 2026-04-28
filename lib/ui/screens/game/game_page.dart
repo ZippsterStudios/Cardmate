@@ -14,6 +14,7 @@ import '../../../models/piece.dart';
 import '../../../models/position.dart';
 import '../../bot/black_bot.dart';
 import '../../cards/card_flip_view.dart';
+import '../../cards/card_summary.dart';
 import '../../dialogs/promotion_dialog.dart';
 import '../../layout/fantasy_top_bar.dart';
 import '../../layout/game_layout.dart';
@@ -89,6 +90,7 @@ class _GamePageState extends State<GamePage> {
       turnLabel: _currentPlayer(),
       turnNumber: _controller.state.turnNumber,
       message: _message,
+      ruleDescription: _ruleDescription(),
       canDraw: _canHumanAct(),
       isGameOver: _controller.state.isGameOver,
       botThinking: _botThinking,
@@ -97,6 +99,44 @@ class _GamePageState extends State<GamePage> {
       onNewGame: () => setState(_startNewGame),
       card: AnimatedCardFlip(card: _displayCard, flipToken: _flipToken),
     );
+  }
+
+  String _ruleDescription() {
+    final card = _displayCard;
+    if (card == null) return '';
+    final text = card.ruleText.isEmpty ? cardSummary(card.name) : card.ruleText;
+    return _formatRuleDescription(text);
+  }
+
+  String _formatRuleDescription(String text) {
+    final lines = text
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return '';
+
+    final buffer = StringBuffer();
+    for (var index = 0; index < lines.length; index++) {
+      final line = lines[index];
+      final lastLine = index == lines.length - 1;
+      buffer.write(line);
+      if (lastLine) {
+        if (!_endsWithSentencePunctuation(line)) buffer.write('.');
+      } else if (line.endsWith(',') ||
+          line.endsWith(';') ||
+          line.endsWith(':') ||
+          _endsWithSentencePunctuation(line)) {
+        buffer.write(' ');
+      } else {
+        buffer.write('. ');
+      }
+    }
+    return buffer.toString();
+  }
+
+  bool _endsWithSentencePunctuation(String text) {
+    return text.endsWith('.') || text.endsWith('!') || text.endsWith('?');
   }
 
   String _currentPlayer() => _controller.state.isWhiteTurn ? 'White' : 'Black';

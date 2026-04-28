@@ -19,6 +19,7 @@ flutter:
   assets:
     - checkpoints/full_training/iteration_20.json
     - assets/images/cards/
+    - assets/images/cards/mobile/
     - assets/images/ui/
     - assets/images/pieces/
     - assets/images/board/

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/piece.dart';
 import '../../models/position.dart';
 import 'piece_asset.dart';
+import 'piece_render_style.dart';
 
 class BoardSquare extends StatelessWidget {
   final Position position;
@@ -67,8 +68,27 @@ class BoardSquare extends StatelessWidget {
 
 class PieceGlyph extends StatelessWidget {
   final Piece piece;
+  final PieceRenderStyle style;
 
-  const PieceGlyph({super.key, required this.piece});
+  const PieceGlyph({
+    super.key,
+    required this.piece,
+    this.style = PieceRenderConfig.current,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (style) {
+      PieceRenderStyle.fantasyAssets => _FantasyAssetPiece(piece: piece),
+      PieceRenderStyle.cleanSymbols => _CleanSymbolPiece(piece: piece),
+    };
+  }
+}
+
+class _FantasyAssetPiece extends StatelessWidget {
+  final Piece piece;
+
+  const _FantasyAssetPiece({required this.piece});
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +115,71 @@ class PieceGlyph extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _CleanSymbolPiece extends StatelessWidget {
+  final Piece piece;
+
+  const _CleanSymbolPiece({required this.piece});
+
+  @override
+  Widget build(BuildContext context) {
+    final fill =
+        piece.isWhite ? const Color(0xFFFFF1D6) : const Color(0xFF12110E);
+    final stroke =
+        piece.isWhite ? const Color(0xFF4A2D16) : const Color(0xFFE5C469);
+    return FractionallySizedBox(
+      widthFactor: 0.9,
+      heightFactor: 0.9,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(
+              _symbolFor(piece),
+              style: TextStyle(
+                fontFamily: 'Segoe UI Symbol',
+                fontWeight: FontWeight.w700,
+                height: 1,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = piece.isWhite ? 2.2 : 1.8
+                  ..color = stroke,
+              ),
+            ),
+            Text(
+              _symbolFor(piece),
+              style: TextStyle(
+                color: fill,
+                fontFamily: 'Segoe UI Symbol',
+                fontWeight: FontWeight.w700,
+                height: 1,
+                shadows: const [
+                  Shadow(
+                    color: Color(0x99000000),
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _symbolFor(Piece piece) {
+    return switch (piece.type) {
+      PieceType.pawn => '♟',
+      PieceType.knight => '♞',
+      PieceType.bishop => '♝',
+      PieceType.rook => '♜',
+      PieceType.queen => '♛',
+      PieceType.king => '♚',
+    };
   }
 }
 

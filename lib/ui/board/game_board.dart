@@ -48,41 +48,47 @@ class GameBoard extends StatelessWidget {
             builder: (context, constraints) {
               return Padding(
                 padding: _trayPaddingFor(constraints.biggest.shortestSide),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Stack(
-                        children: [
-                          GridView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 8,
-                            ),
-                            itemCount: 64,
-                            itemBuilder: (context, index) {
-                              final x = index % 8;
-                              final y = 7 - (index ~/ 8);
-                              final position = Position(x, y);
-                              return BoardSquare(
-                                position: position,
-                                piece: board.pieceAt(position),
-                                selected: selected == position,
-                                lastMove: lastSquares.contains(position),
-                                legalTarget: legalTargets.contains(position),
-                                showPiece: false,
-                                onTap: () => onSquareTap(position),
-                              );
-                            },
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Stack(
+                            children: [
+                              GridView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 8,
+                                ),
+                                itemCount: 64,
+                                itemBuilder: (context, index) {
+                                  final x = index % 8;
+                                  final y = 7 - (index ~/ 8);
+                                  final position = Position(x, y);
+                                  return BoardSquare(
+                                    position: position,
+                                    piece: board.pieceAt(position),
+                                    selected: selected == position,
+                                    lastMove: lastSquares.contains(position),
+                                    legalTarget:
+                                        legalTargets.contains(position),
+                                    showPiece: false,
+                                    onTap: () => onSquareTap(position),
+                                  );
+                                },
+                              ),
+                              _AnimatedPieces(board: board),
+                            ],
                           ),
-                          _AnimatedPieces(board: board),
-                        ],
-                      ),
+                        ),
+                        const _BoardCoordinates(),
+                      ],
                     ),
-                    const _BoardCoordinates(),
-                  ],
+                  ),
                 ),
               );
             },

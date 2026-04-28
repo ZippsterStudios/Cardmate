@@ -38,7 +38,7 @@ class GameStatusPanel extends StatelessWidget {
             constraints.maxWidth < 760 || constraints.maxHeight < 300;
         return _RuleFrame(
           compact: compact,
-          child: compact ? _compact() : _wide(),
+          child: compact ? _compact(constraints) : _wide(),
         );
       },
     );
@@ -78,14 +78,16 @@ class GameStatusPanel extends StatelessWidget {
     );
   }
 
-  Widget _compact() {
+  Widget _compact(BoxConstraints constraints) {
+    final cardWidth =
+        (constraints.maxWidth * 0.38).clamp(150.0, 230.0).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: Row(
             children: [
-              SizedBox(width: 138, child: card),
+              SizedBox(width: cardWidth, child: card),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(

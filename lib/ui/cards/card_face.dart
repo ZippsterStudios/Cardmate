@@ -13,11 +13,82 @@ class CardFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 270 || constraints.maxHeight < 120) {
+          return _CompactCardFace(card: card);
+        }
+        return CardShell(
+          child: Row(
+            children: [
+              Expanded(flex: 4, child: _CardIllustration(card: card)),
+              Expanded(flex: 6, child: _CardCopy(card: card)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CompactCardFace extends StatelessWidget {
+  final game_card.Card card;
+
+  const _CompactCardFace({required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = card.ruleText.isEmpty ? cardSummary(card.name) : card.ruleText;
     return CardShell(
-      child: Row(
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(flex: 4, child: _CardIllustration(card: card)),
-          Expanded(flex: 6, child: _CardCopy(card: card)),
+          Image.asset(card.artAsset, fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xDD080604), Color(0x9917110D)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 10,
+            top: 10,
+            child: CardMedallion(symbol: card.symbol),
+          ),
+          Positioned(
+            left: 62,
+            right: 12,
+            top: 12,
+            child: Text(
+              card.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFF5EBD5),
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 62,
+            right: 12,
+            bottom: 12,
+            child: Text(
+              rule,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFD6B05F),
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+                height: 1.05,
+              ),
+            ),
+          ),
         ],
       ),
     );

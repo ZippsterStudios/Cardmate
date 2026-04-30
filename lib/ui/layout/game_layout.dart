@@ -85,10 +85,11 @@ class GameLayout extends StatelessWidget {
     final minBottomHeight = shortPhone ? 132.0 : 148.0;
     const gap = 6.0;
     const horizontalPadding = 8.0;
-    const verticalPadding = 8.0;
+    const topPadding = 8.0;
+    const bottomPadding = 12.0;
 
     final contentWidth = constraints.maxWidth - horizontalPadding * 2;
-    final contentHeight = constraints.maxHeight - verticalPadding * 2;
+    final contentHeight = constraints.maxHeight - topPadding - bottomPadding;
     final availableForBoard =
         contentHeight - topHeight - capturedHeight - minBottomHeight - gap * 4;
     final boardSize = math.min(
@@ -109,7 +110,12 @@ class GameLayout extends StatelessWidget {
     final topOffset = math.max(0.0, (contentHeight - usedHeight) / 2);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+      padding: const EdgeInsets.fromLTRB(
+        horizontalPadding,
+        topPadding,
+        horizontalPadding,
+        bottomPadding,
+      ),
       child: Column(
         children: [
           SizedBox(height: topOffset),

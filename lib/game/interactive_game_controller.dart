@@ -51,10 +51,13 @@ class InteractiveGameController {
   }
 
   Move? moveTo(Position from, Position to) {
+    Move? fallback;
     for (final move in validMoves) {
-      if (move.from == from && move.to == to) return move;
+      if (move.from != from || move.to != to) continue;
+      if (move.isCapture) return move;
+      fallback ??= move;
     }
-    return null;
+    return fallback;
   }
 
   InteractiveTurnResult playMove(Move move) {

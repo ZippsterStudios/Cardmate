@@ -59,7 +59,18 @@ class GameBoard extends StatelessWidget {
   }
 
   Widget _squareGrid() {
-    final legalTargets = validMoves.map((move) => move.to).toSet();
+    final selectedPosition = selected;
+    final selectedMoves = selectedPosition == null
+        ? const <Move>[]
+        : validMoves.where((move) => move.from == selectedPosition).toList();
+    final targetCaptures = <Position, bool>{};
+    for (final move in selectedMoves) {
+      targetCaptures[move.to] = (targetCaptures[move.to] ?? false) ||
+          move.isCapture;
+    }
+    final selectableOrigins = selectedPosition == null
+        ? validMoves.map((move) => move.from).toSet()
+        : const <Position>{};
     final lastSquares = {lastMove?.from, lastMove?.to};
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -74,7 +85,9 @@ class GameBoard extends StatelessWidget {
           piece: board.pieceAt(position),
           selected: selected == position,
           lastMove: lastSquares.contains(position),
-          legalTarget: legalTargets.contains(position),
+          selectable: selectableOrigins.contains(position),
+          legalTarget: targetCaptures.containsKey(position),
+          legalTargetCapture: targetCaptures[position] ?? false,
           showPiece: false,
           onTap: () => onSquareTap(position),
         );

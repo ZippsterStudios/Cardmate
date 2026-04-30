@@ -59,7 +59,9 @@ extension _GamePageBot on _GamePageState {
     _update(() {
       _botThinking = false;
     });
-    _scheduleHumanAutoDraw();
+    if (_controller.state.isWhiteTurn && !_controller.state.isGameOver) {
+      _scheduleHumanAutoDraw();
+    }
   }
 
   bool _isCurrentBotTurn(int token) {

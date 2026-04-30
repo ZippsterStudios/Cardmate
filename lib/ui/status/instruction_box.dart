@@ -78,16 +78,22 @@ class _BodyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      maxLines: 4,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: Color(0xFFF5EBD5),
-        fontSize: 13,
-        height: 1.08,
-        fontWeight: FontWeight.w800,
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxLines =
+            (constraints.maxHeight / 15).floor().clamp(2, 7).toInt();
+        return Text(
+          text,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Color(0xFFF5EBD5),
+            fontSize: 13,
+            height: 1.08,
+            fontWeight: FontWeight.w800,
+          ),
+        );
+      },
     );
   }
 }

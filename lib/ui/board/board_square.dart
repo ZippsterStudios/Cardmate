@@ -10,7 +10,9 @@ class BoardSquare extends StatelessWidget {
   final Piece? piece;
   final bool selected;
   final bool lastMove;
+  final bool selectable;
   final bool legalTarget;
+  final bool legalTargetCapture;
   final bool showPiece;
   final VoidCallback onTap;
 
@@ -20,7 +22,9 @@ class BoardSquare extends StatelessWidget {
     required this.piece,
     required this.selected,
     required this.lastMove,
+    this.selectable = false,
     required this.legalTarget,
+    this.legalTargetCapture = false,
     this.showPiece = true,
     required this.onTap,
   });
@@ -37,10 +41,11 @@ class BoardSquare extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               const _SquareSheen(),
-              if (selected) const ColoredBox(color: Color(0x66D6A84B)),
               if (lastMove) const ColoredBox(color: Color(0x4472A98F)),
+              if (selectable && !selected) const _SelectableOriginMark(),
+              if (selected) const _SelectedMark(),
               if (legalTarget)
-                Center(child: TargetMark(capture: piece != null)),
+                Center(child: TargetMark(capture: legalTargetCapture)),
               if (showPiece && piece != null)
                 Center(child: PieceGlyph(piece: piece!)),
             ],
@@ -66,6 +71,47 @@ class BoardSquare extends StatelessWidget {
         ),
       ),
       border: Border.all(color: const Color(0x6630180A), width: 0.5),
+    );
+  }
+}
+
+class _SelectedMark extends StatelessWidget {
+  const _SelectedMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0x55D6A84B),
+        border: Border.all(color: const Color(0xFFE9C66A), width: 2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x99D6A84B), blurRadius: 10),
+        ],
+      ),
+    );
+  }
+}
+
+class _SelectableOriginMark extends StatelessWidget {
+  const _SelectableOriginMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: FractionallySizedBox(
+        widthFactor: 0.78,
+        heightFactor: 0.78,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x11000000),
+            border: Border.all(color: const Color(0x99D6A84B), width: 1.4),
+            boxShadow: const [
+              BoxShadow(color: Color(0x55000000), blurRadius: 5),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

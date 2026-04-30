@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/game/game_page.dart';
+import '../screens/menu/main_menu_page.dart';
 import 'cardmate_theme.dart';
 
 class CardmateApp extends StatelessWidget {
@@ -22,7 +22,7 @@ class CardmateApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const GamePage(),
+      home: const MainMenuPage(),
     );
   }
 }

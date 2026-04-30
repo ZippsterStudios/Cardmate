@@ -3,9 +3,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  Future<void> openGame(WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    expect(find.text('Cardmate'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
+
+    await tester.tap(find.text('Play'));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   testWidgets('game UI draws a card with a flipping card surface',
       (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await openGame(tester);
 
     expect(find.text('Cardmate'), findsOneWidget);
     expect(find.textContaining('Draw'), findsWidgets);
@@ -26,7 +36,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MyApp());
+    await openGame(tester);
     await tester.pump(const Duration(milliseconds: 1500));
 
     expect(find.text('Cardmate'), findsOneWidget);
@@ -35,5 +45,17 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('main menu opens the card deck preview', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Card Deck'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Standard Turn'), findsWidgets);
+    expect(find.text('Ruthless Freedom'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

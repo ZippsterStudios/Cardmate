@@ -16,23 +16,28 @@ class FantasyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          image: const DecorationImage(
-            image: AssetImage('assets/images/ui/panel_surface.jpg'),
-            fit: BoxFit.cover,
-          ),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(
-            color: const Color(0xFFD6A84B),
-            width: borderWidth,
-          ),
-          boxShadow: const [
-            BoxShadow(color: Colors.black87, blurRadius: 16),
-          ],
+    final borderRadius = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        image: const DecorationImage(
+          image: AssetImage('assets/images/ui/panel_surface.jpg'),
+          fit: BoxFit.cover,
         ),
+        borderRadius: borderRadius,
+        border: Border.all(
+          color: const Color(0xFFD6A84B),
+          width: borderWidth,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xAA000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
         child: Padding(padding: padding, child: child),
       ),
     );

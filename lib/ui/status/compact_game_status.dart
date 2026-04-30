@@ -36,7 +36,7 @@ class CompactGameStatus extends StatelessWidget {
       builder: (context, constraints) {
         final roomy = constraints.maxHeight >= 250;
         final cardWidth =
-            (constraints.maxWidth * 0.32).clamp(110.0, 178.0).toDouble();
+            (constraints.maxWidth * 0.36).clamp(118.0, 190.0).toDouble();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -50,28 +50,33 @@ class _AnimatedCardFlipState extends State<AnimatedCardFlip>
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 2.2,
-      child: AnimatedBuilder(
-        animation: _turn,
-        builder: (context, _) {
-          final angle = _turn.value * math.pi;
-          final showFace = angle > math.pi / 2 && widget.card != null;
-          return Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.0012)
-              ..rotateY(angle),
-            child: showFace
-                ? Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    child: CardFace(card: widget.card!),
-                  )
-                : const CardBack(),
-          );
-        },
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final flip = AnimatedBuilder(
+          animation: _turn,
+          builder: (context, _) {
+            final angle = _turn.value * math.pi;
+            final showFace = angle > math.pi / 2 && widget.card != null;
+            return Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.0012)
+                ..rotateY(angle),
+              child: showFace
+                  ? Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..rotateY(math.pi),
+                      child: CardFace(card: widget.card!),
+                    )
+                  : const CardBack(),
+            );
+          },
+        );
+        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
+          return AspectRatio(aspectRatio: 2.2, child: flip);
+        }
+        return SizedBox.expand(child: flip);
+      },
     );
   }
 }

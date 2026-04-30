@@ -8,6 +8,7 @@ import 'board_coordinates.dart';
 import 'board_square.dart';
 
 class GameBoard extends StatelessWidget {
+  final bool compact;
   final Board board;
   final Position? selected;
   final Move? lastMove;
@@ -16,6 +17,7 @@ class GameBoard extends StatelessWidget {
 
   const GameBoard({
     super.key,
+    this.compact = false,
     required this.board,
     required this.selected,
     required this.lastMove,
@@ -50,7 +52,7 @@ class GameBoard extends StatelessWidget {
                 child: Stack(
                     children: [_squareGrid(), AnimatedPieces(board: board)]),
               ),
-              const BoardCoordinates(),
+              BoardCoordinates(compact: compact),
             ],
           ),
         ),
@@ -112,6 +114,14 @@ class GameBoard extends StatelessWidget {
 
   EdgeInsets _trayPaddingFor(double size) {
     final scale = (size / 520).clamp(0.52, 1.0).toDouble();
+    if (compact) {
+      return EdgeInsets.fromLTRB(
+        27 * scale,
+        24 * scale,
+        22 * scale,
+        30 * scale,
+      );
+    }
     return EdgeInsets.fromLTRB(42 * scale, 36 * scale, 30 * scale, 48 * scale);
   }
 }

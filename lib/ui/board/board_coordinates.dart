@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 class BoardCoordinates extends StatelessWidget {
-  const BoardCoordinates({super.key});
+  final bool compact;
+
+  const BoardCoordinates({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
-      color: Color(0xFFD6A84B),
+    final style = TextStyle(
+      color: const Color(0xFFD6A84B),
       fontWeight: FontWeight.w800,
-      fontSize: 14,
+      fontSize: compact ? 12 : 14,
     );
+    final rankLeft = compact ? -16.0 : -20.0;
+    final fileBottom = compact ? -20.0 : -24.0;
     return IgnorePointer(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -19,15 +23,15 @@ class BoardCoordinates extends StatelessWidget {
             children: [
               for (var rank = 0; rank < 8; rank++)
                 Positioned(
-                  left: -20,
+                  left: rankLeft,
                   top: (7 - rank) * cell + cell / 2 - 10,
                   height: 20,
                   child: Text('${rank + 1}', style: style),
                 ),
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
-                bottom: -24,
+                bottom: fileBottom,
                 child: _FileLabels(style: style),
               ),
             ],

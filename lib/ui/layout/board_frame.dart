@@ -30,6 +30,7 @@ class BoardFrame extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(compact ? 7 : 18),
         child: GameBoard(
+          compact: compact,
           board: board,
           selected: selected,
           lastMove: lastMove,

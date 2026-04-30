@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../models/board.dart';
 import '../../models/move.dart';
 import '../../models/position.dart';
-import '../board/game_board.dart';
+import 'board_frame.dart';
 
 class GameLayout extends StatelessWidget {
   final Widget topBar;
@@ -79,11 +79,12 @@ class GameLayout extends StatelessWidget {
   }
 
   Widget _compact(BoxConstraints constraints) {
-    const topHeight = 104.0;
-    const capturedHeight = 54.0;
-    const minBottomHeight = 112.0;
-    const maxBottomHeight = 148.0;
-    const gap = 8.0;
+    final shortPhone = constraints.maxHeight < 720;
+    final topHeight = shortPhone ? 66.0 : 70.0;
+    final capturedHeight = shortPhone ? 38.0 : 42.0;
+    final minBottomHeight = shortPhone ? 132.0 : 148.0;
+    final maxBottomHeight = shortPhone ? 170.0 : 204.0;
+    const gap = 6.0;
     const horizontalPadding = 8.0;
     const verticalPadding = 8.0;
 
@@ -91,18 +92,22 @@ class GameLayout extends StatelessWidget {
     final contentHeight = constraints.maxHeight - verticalPadding * 2;
     final availableForBoard =
         contentHeight - topHeight - capturedHeight - minBottomHeight - gap * 4;
-    final boardSize =
-        math.min(contentWidth, math.max(260.0, availableForBoard));
+    final boardSize = math.min(
+      contentWidth,
+      math.max(220.0, availableForBoard),
+    );
     final remainingHeight =
         contentHeight - topHeight - capturedHeight - boardSize - gap * 4;
-    final bottomHeight =
-        math.min(maxBottomHeight, math.max(minBottomHeight, remainingHeight));
+    final bottomHeight = math.min(
+      maxBottomHeight,
+      math.max(minBottomHeight, remainingHeight),
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
       child: Column(
         children: [
-          SizedBox(height: 104, child: topBar),
+          SizedBox(height: topHeight, child: topBar),
           const SizedBox(height: gap),
           SizedBox.square(
             dimension: boardSize,
@@ -125,33 +130,13 @@ class GameLayout extends StatelessWidget {
   }
 
   Widget _boardFrame({bool compact = false}) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF151611), Color(0xFF3C3425), Color(0xFF11120F)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(compact ? 14 : 18),
-        border: Border.all(
-          color: const Color(0xFFD6A84B),
-          width: compact ? 1.5 : 2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0xCC000000), blurRadius: 28, offset: Offset(0, 18)),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(compact ? 8 : 18),
-        child: GameBoard(
-          board: board,
-          selected: selected,
-          lastMove: lastMove,
-          validMoves: validMoves,
-          onSquareTap: onSquareTap,
-        ),
-      ),
+    return BoardFrame(
+      compact: compact,
+      board: board,
+      selected: selected,
+      lastMove: lastMove,
+      validMoves: validMoves,
+      onSquareTap: onSquareTap,
     );
   }
 }

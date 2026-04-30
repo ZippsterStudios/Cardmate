@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/piece.dart';
-import '../board/board_square.dart';
+import '../board/piece_glyph.dart';
 import '../shared/fantasy_panel.dart';
 
 class CapturedRail extends StatelessWidget {
@@ -72,6 +72,8 @@ class CapturedRail extends StatelessWidget {
         children: [
           Text(
             label.replaceFirst('Captured ', ''),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(width: 8),

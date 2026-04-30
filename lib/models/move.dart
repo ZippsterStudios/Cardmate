@@ -6,13 +6,20 @@ class Move {
   final Position to;
   final Piece piece;
   final Piece? capturedPiece;
+  final Position? _capturedPosition;
 
   const Move({
     required this.from,
     required this.to,
     required this.piece,
     this.capturedPiece,
-  });
+    Position? capturedPosition,
+  }) : _capturedPosition = capturedPosition;
+
+  Position? get capturedPosition {
+    if (capturedPiece == null) return null;
+    return _capturedPosition ?? to;
+  }
 
   bool get isCapture => capturedPiece != null;
 
@@ -30,6 +37,10 @@ class Move {
     if (capturedPiece == null) {
       return '$piece $from-$to';
     }
+    final captureAt = capturedPosition;
+    if (captureAt != null && captureAt != to) {
+      return '$piece $from-$to x $capturedPiece $captureAt';
+    }
     return '$piece $from x $capturedPiece $to';
   }
 
@@ -39,10 +50,16 @@ class Move {
         other.from == from &&
         other.to == to &&
         identical(other.piece, piece) &&
-        identical(other.capturedPiece, capturedPiece);
+        identical(other.capturedPiece, capturedPiece) &&
+        other.capturedPosition == capturedPosition;
   }
 
   @override
-  int get hashCode => Object.hash(from, to, identityHashCode(piece),
-      capturedPiece == null ? null : identityHashCode(capturedPiece!));
+  int get hashCode => Object.hash(
+        from,
+        to,
+        identityHashCode(piece),
+        capturedPiece == null ? null : identityHashCode(capturedPiece!),
+        capturedPosition,
+      );
 }

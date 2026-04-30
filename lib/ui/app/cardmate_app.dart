@@ -12,6 +12,16 @@ class CardmateApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Cardmate',
       theme: buildCardmateTheme(),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaleFactor:
+                media.textScaleFactor.clamp(0.92, 1.08).toDouble(),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const GamePage(),
     );
   }

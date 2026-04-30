@@ -2,11 +2,13 @@ import '../game/game_state.dart';
 import '../models/move.dart';
 import '../models/piece.dart';
 import '../models/position.dart';
+import 'movement_profile.dart';
 
 List<Move> generateSlidingMoves(
   Piece piece,
   GameState state,
   List<Position> directions,
+  PieceMovementModifier modifier,
 ) {
   final moves = <Move>[];
 
@@ -31,7 +33,7 @@ List<Move> generateSlidingMoves(
             ),
           );
         }
-        break;
+        if (!modifier.canHopOverPieces) break;
       }
 
       target = Position(target.x + direction.x, target.y + direction.y);

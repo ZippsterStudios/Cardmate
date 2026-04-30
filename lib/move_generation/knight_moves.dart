@@ -2,6 +2,7 @@ import '../game/game_state.dart';
 import '../models/move.dart';
 import '../models/piece.dart';
 import '../models/position.dart';
+import 'movement_profile.dart';
 import 'piece_move_generator.dart';
 
 class KnightMoveGenerator implements PieceMoveGenerator {
@@ -17,7 +18,11 @@ class KnightMoveGenerator implements PieceMoveGenerator {
   ];
 
   @override
-  List<Move> generate(Piece piece, GameState state) {
+  List<Move> generate(
+    Piece piece,
+    GameState state,
+    PieceMovementModifier modifier,
+  ) {
     final moves = <Move>[];
     for (final offset in _offsets) {
       final target = Position(

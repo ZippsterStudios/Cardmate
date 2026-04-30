@@ -2,11 +2,16 @@ import '../game/game_state.dart';
 import '../models/move.dart';
 import '../models/piece.dart';
 import '../models/position.dart';
+import 'movement_profile.dart';
 import 'piece_move_generator.dart';
 
 class KingMoveGenerator implements PieceMoveGenerator {
   @override
-  List<Move> generate(Piece piece, GameState state) {
+  List<Move> generate(
+    Piece piece,
+    GameState state,
+    PieceMovementModifier modifier,
+  ) {
     final moves = <Move>[];
     for (var dx = -1; dx <= 1; dx++) {
       for (var dy = -1; dy <= 1; dy++) {

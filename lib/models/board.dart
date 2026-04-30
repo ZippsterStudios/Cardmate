@@ -76,7 +76,7 @@ class Board {
     }
 
     removePiece(move.from);
-    removePiece(move.to);
+    removePiece(move.capturedPosition ?? move.to);
     movingPiece.position = move.to;
     placePiece(movingPiece);
   }

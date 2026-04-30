@@ -4,5 +4,5 @@ enum PieceRenderStyle {
 }
 
 class PieceRenderConfig {
-  static const current = PieceRenderStyle.cleanSymbols;
+  static const current = PieceRenderStyle.fantasyAssets;
 }

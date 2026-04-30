@@ -7,18 +7,20 @@ class TargetMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: capture ? 34 : 14,
-      height: capture ? 34 : 14,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: capture ? const Color(0x22000000) : const Color(0x99D6B05F),
-        border: capture
-            ? Border.all(color: const Color(0xFFE9C66A), width: 2.4)
-            : null,
-        boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 4),
-        ],
+    return FractionallySizedBox(
+      widthFactor: capture ? 0.72 : 0.22,
+      heightFactor: capture ? 0.72 : 0.22,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: capture ? const Color(0x08000000) : const Color(0x88D6B05F),
+          border: capture
+              ? Border.all(color: const Color(0xCCE9C66A), width: 2)
+              : Border.all(color: const Color(0x66FFF2BF), width: 1),
+          boxShadow: const [
+            BoxShadow(color: Color(0x55000000), blurRadius: 5),
+          ],
+        ),
       ),
     );
   }

@@ -11,46 +11,64 @@ class CompactCardFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CardShell(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(_mobileArtAsset(card.artAsset), fit: BoxFit.cover),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xE6080604), Color(0xAA17110D)],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 10,
-            top: 10,
-            child: CardMedallion(symbol: card.symbol, compact: true),
-          ),
-          Positioned(
-            left: 54,
-            right: 10,
-            top: 0,
-            bottom: 0,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                card.name,
-                maxLines: 1,
-                style: const TextStyle(
-                  color: Color(0xFFF5EBD5),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tiny = constraints.maxWidth < 128 || constraints.maxHeight < 72;
+        return CardShell(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(_mobileArtAsset(card.artAsset), fit: BoxFit.cover),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xF0080604),
+                      Color(0xD6130E0A),
+                      Color(0x77130E0A),
+                    ],
+                    stops: [0, 0.58, 1],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
                 ),
               ),
-            ),
+              Positioned(
+                left: tiny ? 7 : 10,
+                top: tiny ? 7 : 10,
+                child: CardMedallion(symbol: card.symbol, compact: true),
+              ),
+              Positioned(
+                left: tiny ? 48 : 58,
+                right: 9,
+                top: 8,
+                bottom: 8,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    card.name,
+                    maxLines: tiny ? 2 : 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: const Color(0xFFF7E9CA),
+                      fontWeight: FontWeight.w900,
+                      fontSize: tiny ? 12 : 14,
+                      height: 0.98,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0xDD000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

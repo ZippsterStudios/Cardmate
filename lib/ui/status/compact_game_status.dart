@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'fantasy_action_button.dart';
 import 'instruction_box.dart';
+import 'move_log.dart';
 
 class CompactGameStatus extends StatelessWidget {
   final String message;
@@ -9,6 +10,7 @@ class CompactGameStatus extends StatelessWidget {
   final bool canDraw;
   final bool isGameOver;
   final bool botThinking;
+  final List<String> moveLog;
   final VoidCallback onDraw;
   final VoidCallback onNewGame;
   final Widget card;
@@ -20,6 +22,7 @@ class CompactGameStatus extends StatelessWidget {
     required this.canDraw,
     required this.isGameOver,
     required this.botThinking,
+    required this.moveLog,
     required this.onDraw,
     required this.onNewGame,
     required this.card,
@@ -31,11 +34,14 @@ class CompactGameStatus extends StatelessWidget {
     final title = ruleDescription.isEmpty ? 'Status' : 'Card Rule';
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth * 0.27).clamp(84.0, 124.0);
+        final roomy = constraints.maxHeight >= 250;
+        final cardWidth =
+            (constraints.maxWidth * 0.32).clamp(110.0, 178.0).toDouble();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
+              flex: roomy ? 5 : 1,
               child: Row(
                 children: [
                   SizedBox(width: cardWidth, child: card),
@@ -50,8 +56,12 @@ class CompactGameStatus extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
-            SizedBox(height: 36, child: _actions()),
+            if (roomy) ...[
+              const SizedBox(height: 7),
+              Expanded(flex: 4, child: MoveLog(moves: moveLog)),
+            ],
+            const SizedBox(height: 7),
+            SizedBox(height: roomy ? 40 : 36, child: _actions()),
           ],
         );
       },

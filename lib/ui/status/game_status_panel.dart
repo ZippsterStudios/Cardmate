@@ -53,6 +53,7 @@ class GameStatusPanel extends StatelessWidget {
       canDraw: canDraw,
       isGameOver: isGameOver,
       botThinking: botThinking,
+      moveLog: moveLog,
       onDraw: onDraw,
       onNewGame: onNewGame,
       card: card,

@@ -154,14 +154,29 @@ class _MenuActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _MenuButton(
-          label: 'Play',
+          label: 'Versus Computer',
           icon: Icons.play_arrow_rounded,
           primary: true,
           height: compact ? 56 : 62,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const GamePage(),
+                builder: (_) => const GamePage(
+                  mode: GameMode.versusComputer,
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        _MenuButton(
+          label: 'Two Player',
+          icon: Icons.people_alt_rounded,
+          height: compact ? 50 : 54,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const GamePage(mode: GameMode.twoPlayer),
               ),
             );
           },
@@ -362,6 +377,8 @@ class _CardDeckSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height * 0.72;
+    final drawProbabilityLabel =
+        _drawProbabilityLabel(Cards.sampleDeck.length);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -401,18 +418,16 @@ class _CardDeckSheet extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: GridView.builder(
+                  child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 290,
-                      mainAxisExtent: 108,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                    ),
                     itemCount: Cards.sampleDeck.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      return _DeckCard(card: Cards.sampleDeck[index]);
+                      return _DeckCard(
+                        card: Cards.sampleDeck[index],
+                        drawProbabilityLabel: drawProbabilityLabel,
+                      );
                     },
                   ),
                 ),
@@ -423,12 +438,21 @@ class _CardDeckSheet extends StatelessWidget {
       ),
     );
   }
+
+  String _drawProbabilityLabel(int deckSize) {
+    final percent = 100 / deckSize;
+    return '${percent.toStringAsFixed(1)}% draw chance';
+  }
 }
 
 class _DeckCard extends StatelessWidget {
   final game_card.Card card;
+  final String drawProbabilityLabel;
 
-  const _DeckCard({required this.card});
+  const _DeckCard({
+    required this.card,
+    required this.drawProbabilityLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -439,8 +463,9 @@ class _DeckCard extends StatelessWidget {
         border: Border.all(color: const Color(0x88D6A84B)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -449,39 +474,81 @@ class _DeckCard extends StatelessWidget {
                   'assets/images/cards/',
                   'assets/images/cards/mobile/',
                 ),
-                width: 74,
-                height: 92,
+                width: 94,
+                height: 120,
                 fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     card.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Color(0xFFF7E8C6),
-                      fontSize: 16,
+                      fontSize: 21,
+                      height: 1.04,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 7),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0x332B1604),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0x80D6A84B)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.casino_rounded,
+                            size: 14,
+                            color: Color(0xFFD6B05F),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            drawProbabilityLabel,
+                            style: const TextStyle(
+                              color: Color(0xFFEFD394),
+                              fontSize: 12,
+                              height: 1,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Text(
                     card.ruleText.replaceAll('\n', ' '),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Color(0xDDF5EBD5),
-                      fontSize: 12,
-                      height: 1.12,
+                      fontSize: 15,
+                      height: 1.22,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  if (card.flavorText.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      card.flavorText.replaceAll('\n', ' '),
+                      style: const TextStyle(
+                        color: Color(0xBFD6B05F),
+                        fontSize: 11,
+                        height: 1.18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

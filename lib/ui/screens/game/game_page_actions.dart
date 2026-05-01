@@ -17,6 +17,7 @@ extension _GamePageActions on _GamePageState {
     );
     _selected = null;
     _displayCard = null;
+    _skipNotice = null;
     _message = 'White to move';
     _lastMove = null;
     _capturedWhite.clear();
@@ -24,29 +25,39 @@ extension _GamePageActions on _GamePageState {
     _moveLog.clear();
     _botThinking = false;
     _autoDrawing = false;
+    _awaitingSkipAcknowledgement = false;
     _flipToken++;
     _scheduleHumanAutoDraw();
   }
 
   void _drawCard() {
     if (!_canHumanAct()) return;
+    final player = _currentPlayer();
     final card = _controller.drawCard();
+    final skipped = _controller.awaitingDraw;
     _update(() {
       _displayCard = card;
       _selected = null;
+      _skipNotice = skipped ? _skippedTurnExplanation(player, card) : null;
+      _awaitingSkipAcknowledgement = skipped;
       _flipToken++;
-      _message = _controller.awaitingDraw
-          ? '${_previousPlayer()} had no move'
-          : '${_currentPlayer()} drew ${card.name}';
+      _message =
+          skipped ? _skippedTurnMessage(player) : '$player drew ${card.name}';
     });
-    _runBotIfNeeded();
+    if (skipped) {
+      return;
+    }
+    if (_usesComputerOpponent) {
+      _runBotIfNeeded();
+    } else if (_controller.awaitingDraw && !_controller.state.isGameOver) {
+      _scheduleHumanAutoDraw();
+    }
   }
 
   void _tapSquare(Position position) {
     if (_controller.awaitingDraw ||
         _controller.state.isGameOver ||
-        !_controller.state.isWhiteTurn ||
-        _botThinking) {
+        !_canHumanMove()) {
       return;
     }
 
@@ -70,6 +81,8 @@ extension _GamePageActions on _GamePageState {
     _update(() {
       _recordMove(result.move ?? move);
       _selected = null;
+      _skipNotice = null;
+      _awaitingSkipAcknowledgement = false;
       if (result.gameOver) {
         _message = '${_winner()} wins by king capture';
       } else if (result.extraMoveGranted) {
@@ -82,7 +95,11 @@ extension _GamePageActions on _GamePageState {
     if (result.move != null && !result.gameOver) {
       await _promotePawnIfNeeded(result.move!, human: true);
     }
-    _runBotIfNeeded();
+    if (_usesComputerOpponent) {
+      _runBotIfNeeded();
+    } else if (_controller.awaitingDraw && !_controller.state.isGameOver) {
+      _scheduleHumanAutoDraw();
+    }
   }
 
   void _recordMove(Move move) {
@@ -99,9 +116,16 @@ extension _GamePageActions on _GamePageState {
 
   bool _canHumanAct() {
     return _controller.awaitingDraw &&
-        _controller.state.isWhiteTurn &&
         !_controller.state.isGameOver &&
-        !_botThinking;
+        !_botThinking &&
+        !_awaitingSkipAcknowledgement &&
+        (!_usesComputerOpponent || _controller.state.isWhiteTurn);
+  }
+
+  bool _canHumanMove() {
+    return !_botThinking &&
+        !_awaitingSkipAcknowledgement &&
+        (!_usesComputerOpponent || _controller.state.isWhiteTurn);
   }
 
   void _scheduleHumanAutoDraw() {
@@ -121,6 +145,28 @@ extension _GamePageActions on _GamePageState {
     }
     if (_canHumanAct()) _drawCard();
     _autoDrawing = false;
+  }
+
+  void _acknowledgeSkippedTurn() {
+    if (!_awaitingSkipAcknowledgement || _controller.state.isGameOver) return;
+    _update(() {
+      _awaitingSkipAcknowledgement = false;
+      _skipNotice = null;
+    });
+    if (_usesComputerOpponent && !_controller.state.isWhiteTurn) {
+      _runBotIfNeeded();
+    } else {
+      _scheduleHumanAutoDraw();
+    }
+  }
+
+  String _skippedTurnMessage(String player) {
+    return "$player can't move. Press OK to skip turn.";
+  }
+
+  String _skippedTurnExplanation(String player, game_card.Card card) {
+    return "$player can't move with ${card.name}. No legal moves match this "
+        "card's rule on the current board, so the turn is skipped.";
   }
 
   Future<void> _promotePawnIfNeeded(

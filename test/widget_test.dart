@@ -7,9 +7,10 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Cardmate'), findsOneWidget);
-    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Versus Computer'), findsOneWidget);
+    expect(find.text('Two Player'), findsOneWidget);
 
-    await tester.tap(find.text('Play'));
+    await tester.tap(find.text('Versus Computer'));
     await tester.pump(const Duration(milliseconds: 400));
   }
 

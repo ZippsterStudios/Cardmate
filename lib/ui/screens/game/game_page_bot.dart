@@ -2,6 +2,7 @@ part of 'game_page.dart';
 
 extension _GamePageBot on _GamePageState {
   Future<void> _loadBot() async {
+    if (!_usesComputerOpponent) return;
     final bot = await BlackBot.load();
     if (!mounted) return;
     _update(() {
@@ -10,7 +11,8 @@ extension _GamePageBot on _GamePageState {
   }
 
   Future<void> _runBotIfNeeded() async {
-    if (_controller.state.isWhiteTurn ||
+    if (!_usesComputerOpponent ||
+        _controller.state.isWhiteTurn ||
         _controller.state.isGameOver ||
         _botThinking) {
       return;
@@ -20,20 +22,33 @@ extension _GamePageBot on _GamePageState {
     _update(() {
       _botThinking = true;
       _selected = null;
+      _skipNotice = null;
+      _awaitingSkipAcknowledgement = false;
+      _displayCard = null;
       _message = 'Black is drawing';
     });
 
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!_isCurrentBotTurn(token)) return;
 
+    final player = _currentPlayer();
     final card = _controller.drawCard();
+    final skipped = _controller.awaitingDraw;
     _update(() {
       _displayCard = card;
+      _skipNotice = skipped ? _skippedTurnExplanation(player, card) : null;
+      _awaitingSkipAcknowledgement = skipped;
       _flipToken++;
-      _message = _controller.awaitingDraw
-          ? 'Black had no legal move'
-          : 'Black drew ${card.name}';
+      _message =
+          skipped ? _skippedTurnMessage(player) : '$player drew ${card.name}';
     });
+
+    if (skipped) {
+      _update(() {
+        _botThinking = false;
+      });
+      return;
+    }
 
     await Future<void>.delayed(const Duration(milliseconds: 1750));
     while (_isCurrentBotTurn(token) && !_controller.awaitingDraw) {
@@ -66,6 +81,7 @@ extension _GamePageBot on _GamePageState {
 
   bool _isCurrentBotTurn(int token) {
     return mounted &&
+        _usesComputerOpponent &&
         token == _gameToken &&
         !_controller.state.isWhiteTurn &&
         !_controller.state.isGameOver;

@@ -8,11 +8,14 @@ class CompactGameStatus extends StatelessWidget {
   final String message;
   final String ruleDescription;
   final bool canDraw;
+  final bool canAcknowledgeSkip;
   final bool isGameOver;
   final bool botThinking;
   final List<String> moveLog;
   final VoidCallback onDraw;
+  final VoidCallback onAcknowledgeSkip;
   final VoidCallback onNewGame;
+  final VoidCallback onMainMenu;
   final Widget card;
 
   const CompactGameStatus({
@@ -20,18 +23,25 @@ class CompactGameStatus extends StatelessWidget {
     required this.message,
     required this.ruleDescription,
     required this.canDraw,
+    required this.canAcknowledgeSkip,
     required this.isGameOver,
     required this.botThinking,
     required this.moveLog,
     required this.onDraw,
+    required this.onAcknowledgeSkip,
     required this.onNewGame,
+    required this.onMainMenu,
     required this.card,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = ruleDescription.isEmpty ? message : ruleDescription;
-    final title = ruleDescription.isEmpty ? 'Status' : 'Card Rule';
+    final title = canAcknowledgeSkip
+        ? 'Skipping Turn'
+        : ruleDescription.isEmpty
+            ? 'Status'
+            : 'Card Rule';
     return LayoutBuilder(
       builder: (context, constraints) {
         final roomy = constraints.maxHeight >= 250;
@@ -73,9 +83,13 @@ class CompactGameStatus extends StatelessWidget {
       children: [
         Expanded(
           child: FantasyActionButton(
-            onPressed: canDraw ? onDraw : null,
-            icon: Icons.flip,
-            label: 'Draw',
+            onPressed: canAcknowledgeSkip
+                ? onAcknowledgeSkip
+                : canDraw
+                    ? onDraw
+                    : null,
+            icon: canAcknowledgeSkip ? Icons.check_rounded : Icons.flip,
+            label: canAcknowledgeSkip ? 'OK' : 'Draw',
           ),
         ),
         const SizedBox(width: 7),
@@ -84,6 +98,14 @@ class CompactGameStatus extends StatelessWidget {
             onPressed: onNewGame,
             icon: Icons.refresh,
             label: isGameOver ? 'Again' : 'New Game',
+          ),
+        ),
+        const SizedBox(width: 7),
+        Expanded(
+          child: FantasyActionButton(
+            onPressed: onMainMenu,
+            icon: Icons.home_rounded,
+            label: 'Menu',
           ),
         ),
       ],

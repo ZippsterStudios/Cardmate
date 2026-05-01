@@ -24,8 +24,18 @@ import '../../status/game_status_panel.dart';
 part 'game_page_bot.dart';
 part 'game_page_actions.dart';
 
+enum GameMode {
+  twoPlayer,
+  versusComputer,
+}
+
 class GamePage extends StatefulWidget {
-  const GamePage({super.key});
+  final GameMode mode;
+
+  const GamePage({
+    super.key,
+    this.mode = GameMode.versusComputer,
+  });
 
   @override
   State<GamePage> createState() => _GamePageState();
@@ -37,6 +47,7 @@ class _GamePageState extends State<GamePage> {
   game_card.Card? _displayCard;
   BlackBot _blackBot = BlackBot.fallback;
   String _message = 'White to move';
+  String? _skipNotice;
   Move? _lastMove;
   final List<Piece> _capturedWhite = [];
   final List<Piece> _capturedBlack = [];
@@ -45,12 +56,15 @@ class _GamePageState extends State<GamePage> {
   int _gameToken = 0;
   bool _botThinking = false;
   bool _autoDrawing = false;
+  bool _awaitingSkipAcknowledgement = false;
+
+  bool get _usesComputerOpponent => widget.mode == GameMode.versusComputer;
 
   @override
   void initState() {
     super.initState();
     _startNewGame();
-    _loadBot();
+    if (_usesComputerOpponent) _loadBot();
   }
 
   void _update(VoidCallback change) => setState(change);
@@ -92,16 +106,22 @@ class _GamePageState extends State<GamePage> {
       message: _message,
       ruleDescription: _ruleDescription(),
       canDraw: _canHumanAct(),
+      canAcknowledgeSkip: _awaitingSkipAcknowledgement,
       isGameOver: _controller.state.isGameOver,
       botThinking: _botThinking,
       moveLog: _moveLog,
       onDraw: _drawCard,
+      onAcknowledgeSkip: _acknowledgeSkippedTurn,
       onNewGame: () => setState(_startNewGame),
+      onMainMenu: _returnToMainMenu,
       card: AnimatedCardFlip(card: _displayCard, flipToken: _flipToken),
     );
   }
 
   String _ruleDescription() {
+    final skipNotice = _skipNotice;
+    if (skipNotice != null) return skipNotice;
+
     final card = _displayCard;
     if (card == null) return '';
     final text = card.ruleText.isEmpty ? cardSummary(card.name) : card.ruleText;
@@ -143,4 +163,8 @@ class _GamePageState extends State<GamePage> {
   String _previousPlayer() => _controller.state.isWhiteTurn ? 'Black' : 'White';
   String _winner() =>
       _controller.state.winnerIsWhite == true ? 'White' : 'Black';
+
+  void _returnToMainMenu() {
+    Navigator.of(context).maybePop();
+  }
 }

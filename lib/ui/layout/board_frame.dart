@@ -4,6 +4,7 @@ import '../../models/board.dart';
 import '../../models/move.dart';
 import '../../models/position.dart';
 import '../board/game_board.dart';
+import '../styles/style_scope.dart';
 
 class BoardFrame extends StatelessWidget {
   final bool compact;
@@ -25,8 +26,9 @@ class BoardFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
-      decoration: _decoration(),
+      decoration: _decoration(style),
       child: Padding(
         padding: EdgeInsets.all(compact ? 7 : 18),
         child: GameBoard(
@@ -41,21 +43,28 @@ class BoardFrame extends StatelessWidget {
     );
   }
 
-  BoxDecoration _decoration() {
+  BoxDecoration _decoration(dynamic style) {
     return BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF12130F), Color(0xFF2D281E), Color(0xFF0F100D)],
+      gradient: LinearGradient(
+        colors: [
+          style.surface,
+          Color.lerp(style.surface, style.primary, 0.12)!,
+          style.surface,
+        ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
       borderRadius: BorderRadius.circular(compact ? 14 : 18),
       border: Border.all(
-        color: const Color(0xFFD6A84B),
+        color: style.panelBorder,
         width: compact ? 1.5 : 2,
       ),
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
-            color: Color(0xBB000000), blurRadius: 24, offset: Offset(0, 14)),
+          color: Colors.black.withValues(alpha: 0.22),
+          blurRadius: 24,
+          offset: const Offset(0, 14),
+        ),
       ],
     );
   }

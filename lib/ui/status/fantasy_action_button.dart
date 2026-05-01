@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/style_scope.dart';
+
 class FantasyActionButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData icon;
@@ -14,6 +16,8 @@ class FantasyActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
+    final buttonAsset = style.buttonAsset;
     final enabled = onPressed != null;
     return Opacity(
       opacity: enabled ? 1 : 0.45,
@@ -25,25 +29,28 @@ class FantasyActionButton extends StatelessWidget {
           child: Ink(
             height: 36,
             decoration: BoxDecoration(
-              image: const DecorationImage(
-                image: AssetImage('assets/images/ui/button_surface.jpg'),
-                fit: BoxFit.cover,
-              ),
+              color: style.surface,
+              image: buttonAsset == null
+                  ? null
+                  : DecorationImage(
+                      image: AssetImage(buttonAsset),
+                      fit: BoxFit.cover,
+                    ),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFD6A84B)),
+              border: Border.all(color: style.panelBorder),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 17, color: const Color(0xFFD6B05F)),
+                Icon(icon, size: 17, color: style.primary),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFF5EBD5),
+                    style: TextStyle(
+                      color: style.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

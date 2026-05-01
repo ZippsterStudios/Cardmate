@@ -7,6 +7,7 @@ import 'wide_game_status.dart';
 class GameStatusPanel extends StatelessWidget {
   final String turnLabel;
   final int turnNumber;
+  final String? winnerLabel;
   final String message;
   final String ruleDescription;
   final bool canDraw;
@@ -18,12 +19,18 @@ class GameStatusPanel extends StatelessWidget {
   final VoidCallback onAcknowledgeSkip;
   final VoidCallback onNewGame;
   final VoidCallback onMainMenu;
+  final String? playbackLabel;
+  final bool canPlaybackPrevious;
+  final bool canPlaybackNext;
+  final VoidCallback onPlaybackPrevious;
+  final VoidCallback onPlaybackNext;
   final Widget card;
 
   const GameStatusPanel({
     super.key,
     required this.turnLabel,
     required this.turnNumber,
+    required this.winnerLabel,
     required this.message,
     required this.ruleDescription,
     required this.canDraw,
@@ -35,6 +42,11 @@ class GameStatusPanel extends StatelessWidget {
     required this.onAcknowledgeSkip,
     required this.onNewGame,
     required this.onMainMenu,
+    required this.playbackLabel,
+    required this.canPlaybackPrevious,
+    required this.canPlaybackNext,
+    required this.onPlaybackPrevious,
+    required this.onPlaybackNext,
     required this.card,
   });
 
@@ -54,6 +66,7 @@ class GameStatusPanel extends StatelessWidget {
 
   Widget _compact() {
     return CompactGameStatus(
+      winnerLabel: winnerLabel,
       message: message,
       ruleDescription: ruleDescription,
       canDraw: canDraw,
@@ -65,6 +78,11 @@ class GameStatusPanel extends StatelessWidget {
       onAcknowledgeSkip: onAcknowledgeSkip,
       onNewGame: onNewGame,
       onMainMenu: onMainMenu,
+      playbackLabel: playbackLabel,
+      canPlaybackPrevious: canPlaybackPrevious,
+      canPlaybackNext: canPlaybackNext,
+      onPlaybackPrevious: onPlaybackPrevious,
+      onPlaybackNext: onPlaybackNext,
       card: card,
     );
   }
@@ -73,6 +91,7 @@ class GameStatusPanel extends StatelessWidget {
     return WideGameStatus(
       turnLabel: turnLabel,
       turnNumber: turnNumber,
+      winnerLabel: winnerLabel,
       message: message,
       statusDetail: canAcknowledgeSkip ? ruleDescription : '',
       canDraw: canDraw,
@@ -84,6 +103,11 @@ class GameStatusPanel extends StatelessWidget {
       onAcknowledgeSkip: onAcknowledgeSkip,
       onNewGame: onNewGame,
       onMainMenu: onMainMenu,
+      playbackLabel: playbackLabel,
+      canPlaybackPrevious: canPlaybackPrevious,
+      canPlaybackNext: canPlaybackNext,
+      onPlaybackPrevious: onPlaybackPrevious,
+      onPlaybackNext: onPlaybackNext,
       card: card,
     );
   }

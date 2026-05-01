@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../shared/fantasy_panel.dart';
+import '../styles/style_scope.dart';
 
 class CompactTopBar extends StatelessWidget {
   final int turnNumber;
@@ -63,21 +64,22 @@ class _TurnChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     final active = turnLabel == 'White' ? 'Your Turn' : 'Bot Turn';
     return Container(
       constraints: const BoxConstraints(maxWidth: 190),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xAA090B09),
+        color: style.surface.withValues(alpha: 0.86),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x99D6A84B)),
+        border: Border.all(color: style.panelBorder.withValues(alpha: 0.65)),
       ),
       child: Text(
         'Turn $turnNumber  |  $active',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Color(0xFFF5EBD5),
+        style: TextStyle(
+          color: style.text,
           fontSize: 12,
           height: 1,
           fontWeight: FontWeight.w900,
@@ -95,11 +97,12 @@ class _CompactPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x55181612),
+        color: style.panel,
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: const Color(0x44D6A84B)),
+        border: Border.all(color: style.panelBorder.withValues(alpha: 0.4)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -107,8 +110,8 @@ class _CompactPlayer extends StatelessWidget {
           children: [
             Text(
               role,
-              style: const TextStyle(
-                color: Color(0xFFD6B05F),
+              style: TextStyle(
+                color: style.primary,
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
                 height: 1,
@@ -121,8 +124,8 @@ class _CompactPlayer extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
-                style: const TextStyle(
-                  color: Color(0xFFF5EBD5),
+                style: TextStyle(
+                  color: style.text,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   height: 1,

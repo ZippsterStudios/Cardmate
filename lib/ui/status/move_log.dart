@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/style_scope.dart';
+
 class MoveLog extends StatelessWidget {
   final List<String> moves;
 
@@ -7,11 +9,12 @@ class MoveLog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x662E3027),
+        color: style.panel,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0x1FD6B05F)),
+        border: Border.all(color: style.panelBorder.withValues(alpha: 0.25)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -28,9 +31,9 @@ class MoveLog extends StatelessWidget {
                       Text(move, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               if (moves.isEmpty)
-                const Text(
+                Text(
                   'Opening position',
-                  style: TextStyle(color: Color(0x99F5EBD5)),
+                  style: TextStyle(color: style.mutedText),
                 ),
             ],
           ),

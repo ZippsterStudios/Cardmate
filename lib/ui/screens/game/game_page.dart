@@ -9,20 +9,26 @@ import '../../../game/game_state.dart';
 import '../../../game/interactive_game_controller.dart';
 import '../../../game/turn_manager.dart';
 import '../../../models/board.dart';
+import '../../../models/board_copy.dart';
 import '../../../models/move.dart';
 import '../../../models/piece.dart';
 import '../../../models/position.dart';
+import '../../bot/bot_difficulty.dart';
 import '../../bot/black_bot.dart';
 import '../../cards/card_flip_view.dart';
+import '../../cards/rule_text_formatter.dart';
 import '../../cards/card_summary.dart';
 import '../../dialogs/promotion_dialog.dart';
 import '../../layout/fantasy_top_bar.dart';
 import '../../layout/game_layout.dart';
 import '../../status/captured_rail.dart';
 import '../../status/game_status_panel.dart';
+import 'game_history.dart';
 
 part 'game_page_bot.dart';
 part 'game_page_actions.dart';
+part 'game_page_turn_helpers.dart';
+part 'game_page_review.dart';
 
 enum GameMode {
   twoPlayer,
@@ -31,10 +37,12 @@ enum GameMode {
 
 class GamePage extends StatefulWidget {
   final GameMode mode;
+  final BotDifficulty botDifficulty;
 
   const GamePage({
     super.key,
     this.mode = GameMode.versusComputer,
+    this.botDifficulty = BotDifficulty.medium,
   });
 
   @override
@@ -49,9 +57,11 @@ class _GamePageState extends State<GamePage> {
   String _message = 'White to move';
   String? _skipNotice;
   Move? _lastMove;
+  int? _reviewIndex;
   final List<Piece> _capturedWhite = [];
   final List<Piece> _capturedBlack = [];
   final List<String> _moveLog = [];
+  final List<GameHistoryEntry> _history = [];
   int _flipToken = 0;
   int _gameToken = 0;
   bool _botThinking = false;
@@ -71,6 +81,7 @@ class _GamePageState extends State<GamePage> {
 
   @override
   Widget build(BuildContext context) {
+    final reviewEntry = _reviewEntry;
     return Scaffold(
       body: SafeArea(
         child: GameLayout(
@@ -78,10 +89,10 @@ class _GamePageState extends State<GamePage> {
             turnLabel: _currentPlayer(),
             turnNumber: _controller.state.turnNumber,
           ),
-          board: _controller.state.board,
+          board: reviewEntry?.boardAfter ?? _controller.state.board,
           selected: _selected,
-          lastMove: _lastMove,
-          validMoves: _controller.validMoves,
+          lastMove: reviewEntry?.move ?? _lastMove,
+          validMoves: reviewEntry == null ? _controller.validMoves : const [],
           onSquareTap: _tapSquare,
           leftRail: CapturedRail(
             label: 'Captured Black',
@@ -103,6 +114,7 @@ class _GamePageState extends State<GamePage> {
     return GameStatusPanel(
       turnLabel: _currentPlayer(),
       turnNumber: _controller.state.turnNumber,
+      winnerLabel: _winnerLabel(),
       message: _message,
       ruleDescription: _ruleDescription(),
       canDraw: _canHumanAct(),
@@ -114,7 +126,15 @@ class _GamePageState extends State<GamePage> {
       onAcknowledgeSkip: _acknowledgeSkippedTurn,
       onNewGame: () => setState(_startNewGame),
       onMainMenu: _returnToMainMenu,
-      card: AnimatedCardFlip(card: _displayCard, flipToken: _flipToken),
+      playbackLabel: _playbackLabel(),
+      canPlaybackPrevious: _canPlaybackPrevious,
+      canPlaybackNext: _canPlaybackNext,
+      onPlaybackPrevious: _playbackPrevious,
+      onPlaybackNext: _playbackNext,
+      card: AnimatedCardFlip(
+        card: _reviewEntry?.card ?? _displayCard,
+        flipToken: _flipToken,
+      ),
     );
   }
 
@@ -125,42 +145,18 @@ class _GamePageState extends State<GamePage> {
     final card = _displayCard;
     if (card == null) return '';
     final text = card.ruleText.isEmpty ? cardSummary(card.name) : card.ruleText;
-    return _formatRuleDescription(text);
-  }
-
-  String _formatRuleDescription(String text) {
-    final lines = text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
-    if (lines.isEmpty) return '';
-
-    final buffer = StringBuffer();
-    for (var index = 0; index < lines.length; index++) {
-      final line = lines[index];
-      final lastLine = index == lines.length - 1;
-      buffer.write(line);
-      if (lastLine) {
-        if (!_endsWithSentencePunctuation(line)) buffer.write('.');
-      } else if (line.endsWith(',') ||
-          line.endsWith(';') ||
-          line.endsWith(':') ||
-          _endsWithSentencePunctuation(line)) {
-        buffer.write(' ');
-      } else {
-        buffer.write('. ');
-      }
-    }
-    return buffer.toString();
-  }
-
-  bool _endsWithSentencePunctuation(String text) {
-    return text.endsWith('.') || text.endsWith('!') || text.endsWith('?');
+    return formatRuleDescription(text);
   }
 
   String _currentPlayer() => _controller.state.isWhiteTurn ? 'White' : 'Black';
-  String _previousPlayer() => _controller.state.isWhiteTurn ? 'Black' : 'White';
+
+  String? _winnerLabel() {
+    if (!_controller.state.isGameOver) return null;
+    final winnerIsWhite = _controller.state.winnerIsWhite;
+    if (winnerIsWhite == null) return 'Draw';
+    return winnerIsWhite ? 'White won' : 'Black won';
+  }
+
   String _winner() =>
       _controller.state.winnerIsWhite == true ? 'White' : 'Black';
 

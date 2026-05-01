@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'fantasy_action_button.dart';
+import 'game_result_banner.dart';
 import 'move_log.dart';
+import 'playback_controls.dart';
 import 'wide_status_widgets.dart';
 
 class WideGameStatus extends StatelessWidget {
   final String turnLabel;
   final int turnNumber;
+  final String? winnerLabel;
   final String message;
   final String statusDetail;
   final bool canDraw;
@@ -18,12 +21,18 @@ class WideGameStatus extends StatelessWidget {
   final VoidCallback onAcknowledgeSkip;
   final VoidCallback onNewGame;
   final VoidCallback onMainMenu;
+  final String? playbackLabel;
+  final bool canPlaybackPrevious;
+  final bool canPlaybackNext;
+  final VoidCallback onPlaybackPrevious;
+  final VoidCallback onPlaybackNext;
   final Widget card;
 
   const WideGameStatus({
     super.key,
     required this.turnLabel,
     required this.turnNumber,
+    required this.winnerLabel,
     required this.message,
     required this.statusDetail,
     required this.canDraw,
@@ -35,6 +44,11 @@ class WideGameStatus extends StatelessWidget {
     required this.onAcknowledgeSkip,
     required this.onNewGame,
     required this.onMainMenu,
+    required this.playbackLabel,
+    required this.canPlaybackPrevious,
+    required this.canPlaybackNext,
+    required this.onPlaybackPrevious,
+    required this.onPlaybackNext,
     required this.card,
   });
 
@@ -55,12 +69,26 @@ class WideGameStatus extends StatelessWidget {
       children: [
         TurnBadge(turnNumber: turnNumber, turnLabel: turnLabel),
         const SizedBox(height: 8),
+        if (winnerLabel != null) ...[
+          GameResultBanner(label: winnerLabel!),
+          const SizedBox(height: 8),
+        ],
         StatusMessage(
           message: message,
           detail: statusDetail,
           botThinking: botThinking,
         ),
         const SizedBox(height: 8),
+        if (playbackLabel case final label?) ...[
+          PlaybackControls(
+            label: label,
+            canPrevious: canPlaybackPrevious,
+            canNext: canPlaybackNext,
+            onPrevious: onPlaybackPrevious,
+            onNext: onPlaybackNext,
+          ),
+          const SizedBox(height: 8),
+        ],
         FantasyActionButton(
           onPressed: canAcknowledgeSkip
               ? onAcknowledgeSkip

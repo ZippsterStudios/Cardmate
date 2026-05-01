@@ -1,60 +1,40 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
-
-import '../../ai/encoder.dart';
-import '../../ai/model.dart';
-import '../../ai/move_mapper.dart';
+import '../../ai/search/cardmate_search_bot.dart';
+import '../../ai/search/search_config.dart';
 import '../../game/game_state.dart';
 import '../../models/move.dart';
-import '../../rules/capture_rules.dart';
+import 'bot_difficulty.dart';
 
 class BlackBot {
-  final AiModel? _model;
+  final BotDifficulty difficulty;
+  final CardmateSearchBot _searchBot;
 
-  const BlackBot._(this._model);
+  BlackBot._(this.difficulty)
+      : _searchBot = CardmateSearchBot(
+          config: _configFor(difficulty),
+        );
 
-  static const fallback = BlackBot._(null);
+  static final fallback = BlackBot._(BotDifficulty.medium);
 
   static Future<BlackBot> load({
-    String assetPath = 'checkpoints/full_training/iteration_20.json',
+    BotDifficulty difficulty = BotDifficulty.medium,
   }) async {
-    try {
-      final source = await rootBundle.loadString(assetPath);
-      final json = jsonDecode(source) as Map<String, dynamic>;
-      return BlackBot._(AiModel.fromJson(json));
-    } catch (_) {
-      return fallback;
-    }
+    return BlackBot._(difficulty);
   }
 
-  bool get usesTrainedModel => _model != null;
+  bool get usesSearchBot => true;
 
   Move chooseMove(GameState state, List<Move> validMoves) {
-    if (validMoves.isEmpty) {
-      throw ArgumentError('Bot cannot choose from an empty move list.');
-    }
-
-    final model = _model;
-    if (model == null) return _chooseHeuristic(validMoves);
-
-    final prediction = model.predict(encodeGameState(state));
-    return validMoves.reduce((best, candidate) {
-      final bestScore = prediction.policyLogits[moveToIndex(best)];
-      final candidateScore = prediction.policyLogits[moveToIndex(candidate)];
-      return candidateScore > bestScore ? candidate : best;
-    });
+    return _searchBot.chooseMove(state, validMoves);
   }
+}
 
-  Move _chooseHeuristic(List<Move> moves) {
-    return moves.reduce((best, candidate) {
-      return _moveScore(candidate) > _moveScore(best) ? candidate : best;
-    });
-  }
-
-  int _moveScore(Move move) {
-    final captured = move.capturedPiece;
-    if (captured == null) return 0;
-    return pieceValue(captured.type) - pieceValue(move.piece.type);
+SearchConfig _configFor(BotDifficulty difficulty) {
+  switch (difficulty) {
+    case BotDifficulty.easy:
+      return const SearchConfig(depth: 0, beamWidth: 8, noise: 120);
+    case BotDifficulty.medium:
+      return const SearchConfig(depth: 1, beamWidth: 10, noise: 20);
+    case BotDifficulty.hard:
+      return const SearchConfig(depth: 2, beamWidth: 12, noise: 0);
   }
 }

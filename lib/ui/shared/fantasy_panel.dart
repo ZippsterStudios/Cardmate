@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/style_scope.dart';
+
 class FantasyPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -16,23 +18,28 @@ class FantasyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
+    final panelAsset = style.panelAsset;
     final borderRadius = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
-        image: const DecorationImage(
-          image: AssetImage('assets/images/ui/panel_surface.jpg'),
-          fit: BoxFit.cover,
-        ),
+        color: style.panel,
+        image: panelAsset == null
+            ? null
+            : DecorationImage(
+                image: AssetImage(panelAsset),
+                fit: BoxFit.cover,
+              ),
         borderRadius: borderRadius,
         border: Border.all(
-          color: const Color(0xFFD6A84B),
+          color: style.panelBorder,
           width: borderWidth,
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0xAA000000),
+            color: Colors.black.withValues(alpha: 0.22),
             blurRadius: 18,
-            offset: Offset(0, 8),
+            offset: const Offset(0, 8),
           ),
         ],
       ),

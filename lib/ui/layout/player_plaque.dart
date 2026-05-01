@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../shared/fantasy_panel.dart';
+import '../styles/style_scope.dart';
 
 class PlayerPlaque extends StatelessWidget {
   final String name;
@@ -44,11 +45,12 @@ class TurnPlaque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return FantasyPanel(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Cardmate', style: TextStyle(color: Color(0xFFD6A84B))),
+          Text('Cardmate', style: TextStyle(color: style.primary)),
           const SizedBox(height: 2),
           Text('TURN $turnNumber',
               style: Theme.of(context).textTheme.titleMedium),
@@ -76,6 +78,7 @@ class _PlayerCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +89,7 @@ class _PlayerCopy extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        Text(subtitle, style: const TextStyle(color: Color(0xFFD6A84B))),
+        Text(subtitle, style: TextStyle(color: style.primary)),
         Text('RATING $rating', style: const TextStyle(fontSize: 12)),
       ],
     );
@@ -100,13 +103,14 @@ class _Portrait extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return Container(
       width: 66,
       height: 66,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF11110E),
-        border: Border.all(color: const Color(0xFFD6A84B), width: 2),
+        color: style.surface,
+        border: Border.all(color: style.panelBorder, width: 2),
         image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover),
       ),
     );

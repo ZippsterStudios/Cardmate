@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/piece.dart';
 import '../../models/position.dart';
+import '../styles/style_scope.dart';
 import 'piece_glyph.dart';
 import 'target_mark.dart';
 
@@ -31,8 +32,9 @@ class BoardSquare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
-      decoration: _squareDecoration(),
+      decoration: _squareDecoration(style),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -41,9 +43,11 @@ class BoardSquare extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               const _SquareSheen(),
-              if (lastMove) const ColoredBox(color: Color(0x4472A98F)),
-              if (selectable && !selected) const _SelectableOriginMark(),
-              if (selected) const _SelectedMark(),
+              if (lastMove)
+                ColoredBox(color: style.accent.withValues(alpha: 0.35)),
+              if (selectable && !selected)
+                _SelectableOriginMark(color: style.primary),
+              if (selected) _SelectedMark(style: style),
               if (legalTarget)
                 Center(child: TargetMark(capture: legalTargetCapture)),
               if (showPiece && piece != null)
@@ -55,37 +59,40 @@ class BoardSquare extends StatelessWidget {
     );
   }
 
-  BoxDecoration _squareDecoration() {
+  BoxDecoration _squareDecoration(dynamic style) {
     final dark = (position.x + position.y).isEven;
+    final asset = dark ? style.darkSquareAsset : style.lightSquareAsset;
     return BoxDecoration(
-      image: DecorationImage(
-        image: AssetImage(
-          dark
-              ? 'assets/images/board/dark_square.jpg'
-              : 'assets/images/board/light_square.jpg',
-        ),
-        fit: BoxFit.cover,
-        colorFilter: ColorFilter.mode(
-          dark ? const Color(0x55000000) : const Color(0x22FFE7B8),
-          BlendMode.srcATop,
-        ),
-      ),
-      border: Border.all(color: const Color(0x6630180A), width: 0.5),
+      color: dark ? style.boardDark : style.boardLight,
+      image: asset == null
+          ? null
+          : DecorationImage(
+              image: AssetImage(asset),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(
+                dark ? const Color(0x55000000) : const Color(0x22FFE7B8),
+                BlendMode.srcATop,
+              ),
+            ),
+      border: Border.all(color: style.panelBorder.withValues(alpha: 0.25)),
     );
   }
 }
 
 class _SelectedMark extends StatelessWidget {
-  const _SelectedMark();
+  final dynamic style;
+
+  const _SelectedMark({required this.style});
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x55D6A84B),
-        border: Border.all(color: const Color(0xFFE9C66A), width: 2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x99D6A84B), blurRadius: 10),
+        color: style.selected,
+        border: Border.all(color: style.primary, width: 2),
+        boxShadow: [
+          BoxShadow(
+              color: style.primary.withValues(alpha: 0.45), blurRadius: 10),
         ],
       ),
     );
@@ -93,7 +100,9 @@ class _SelectedMark extends StatelessWidget {
 }
 
 class _SelectableOriginMark extends StatelessWidget {
-  const _SelectableOriginMark();
+  final Color color;
+
+  const _SelectableOriginMark({required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -104,10 +113,12 @@ class _SelectableOriginMark extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0x11000000),
-            border: Border.all(color: const Color(0x99D6A84B), width: 1.4),
-            boxShadow: const [
-              BoxShadow(color: Color(0x55000000), blurRadius: 5),
+            color: color.withValues(alpha: 0.08),
+            border:
+                Border.all(color: color.withValues(alpha: 0.55), width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2), blurRadius: 5),
             ],
           ),
         ),

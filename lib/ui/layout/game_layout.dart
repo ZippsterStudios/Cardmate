@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../models/board.dart';
 import '../../models/move.dart';
 import '../../models/position.dart';
+import '../styles/style_scope.dart';
 import 'board_frame.dart';
 
 class GameLayout extends StatelessWidget {
@@ -33,14 +34,15 @@ class GameLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/ui/screen_background.jpg',
-            fit: BoxFit.cover),
-        const DecoratedBox(
-          decoration: BoxDecoration(color: Color(0x55000000)),
-        ),
+        if (style.backgroundAsset case final asset?)
+          Image.asset(asset, fit: BoxFit.cover)
+        else
+          ColoredBox(color: style.background),
+        ColoredBox(color: style.overlay),
         LayoutBuilder(
           builder: (context, constraints) {
             return constraints.maxWidth >= 760
@@ -96,11 +98,8 @@ class GameLayout extends StatelessWidget {
       contentWidth,
       math.max(220.0, availableForBoard),
     );
-    final remainingHeight = contentHeight -
-        topHeight -
-        capturedHeight -
-        boardSize -
-        gap * 3;
+    final remainingHeight =
+        contentHeight - topHeight - capturedHeight - boardSize - gap * 3;
     final bottomHeight = math.min(
       math.max(minBottomHeight, remainingHeight),
       contentHeight * (shortPhone ? 0.34 : 0.42),

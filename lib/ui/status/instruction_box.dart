@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/style_scope.dart';
+
 class InstructionBox extends StatelessWidget {
   final String title;
   final String text;
@@ -14,11 +16,12 @@ class InstructionBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x66181612),
+        color: style.panel,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x88D6A84B)),
+        border: Border.all(color: style.panelBorder.withValues(alpha: 0.55)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 6, 8, 7),
@@ -26,8 +29,9 @@ class InstructionBox extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-                height: 16,
-                child: _TitleRow(title: title, active: botThinking)),
+              height: 16,
+              child: _TitleRow(title: title, active: botThinking),
+            ),
             const SizedBox(height: 2),
             Expanded(child: _BodyText(text: text)),
           ],
@@ -45,6 +49,7 @@ class _TitleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return Row(
       children: [
         if (active) ...[
@@ -59,8 +64,8 @@ class _TitleRow extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFFD6B05F),
+            style: TextStyle(
+              color: style.primary,
               fontSize: 11,
               fontWeight: FontWeight.w900,
             ),
@@ -78,6 +83,7 @@ class _BodyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxLines =
@@ -86,8 +92,8 @@ class _BodyText extends StatelessWidget {
           text,
           maxLines: maxLines,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Color(0xFFF5EBD5),
+          style: TextStyle(
+            color: style.text,
             fontSize: 13,
             height: 1.08,
             fontWeight: FontWeight.w800,

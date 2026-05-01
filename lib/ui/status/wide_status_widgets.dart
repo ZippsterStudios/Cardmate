@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/style_scope.dart';
+
 class StatusMessage extends StatelessWidget {
   final String message;
   final String detail;
@@ -14,6 +16,7 @@ class StatusMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return _StatusBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,8 +46,8 @@ class StatusMessage extends StatelessWidget {
               detail,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xDDF5EBD5),
+              style: TextStyle(
+                color: style.mutedText,
                 fontSize: 11,
                 height: 1.1,
                 fontWeight: FontWeight.w700,
@@ -86,11 +89,12 @@ class _StatusBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x4423231B),
+        color: style.panel,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x55D6A84B)),
+        border: Border.all(color: style.panelBorder.withValues(alpha: 0.55)),
       ),
       child: Padding(padding: const EdgeInsets.all(8), child: child),
     );

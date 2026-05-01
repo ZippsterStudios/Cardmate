@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/board.dart';
 import '../../models/move.dart';
 import '../../models/position.dart';
+import '../styles/style_scope.dart';
 import 'animated_pieces.dart';
 import 'board_coordinates.dart';
 import 'board_square.dart';
@@ -27,11 +28,12 @@ class GameBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = StyleScope.of(context);
     return Center(
       child: AspectRatio(
         aspectRatio: 1,
         child: DecoratedBox(
-          decoration: _trayDecoration(),
+          decoration: _trayDecoration(style),
           child: LayoutBuilder(builder: _buildBoard),
         ),
       ),
@@ -67,8 +69,8 @@ class GameBoard extends StatelessWidget {
         : validMoves.where((move) => move.from == selectedPosition).toList();
     final targetCaptures = <Position, bool>{};
     for (final move in selectedMoves) {
-      targetCaptures[move.to] = (targetCaptures[move.to] ?? false) ||
-          move.isCapture;
+      targetCaptures[move.to] =
+          (targetCaptures[move.to] ?? false) || move.isCapture;
     }
     final selectableOrigins = selectedPosition == null
         ? validMoves.map((move) => move.from).toSet()
@@ -97,17 +99,26 @@ class GameBoard extends StatelessWidget {
     );
   }
 
-  BoxDecoration _trayDecoration() {
+  BoxDecoration _trayDecoration(dynamic style) {
     return BoxDecoration(
-      image: const DecorationImage(
-        image: AssetImage('assets/images/ui/board_tray.jpg'),
-        fit: BoxFit.cover,
-        colorFilter: ColorFilter.mode(Color(0x22000000), BlendMode.srcATop),
-      ),
+      color: style.surface,
+      image: style.boardTrayAsset == null
+          ? null
+          : DecorationImage(
+              image: AssetImage(style.boardTrayAsset),
+              fit: BoxFit.cover,
+              colorFilter: const ColorFilter.mode(
+                Color(0x22000000),
+                BlendMode.srcATop,
+              ),
+            ),
       borderRadius: BorderRadius.circular(12),
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
-            color: Color(0x99000000), blurRadius: 28, offset: Offset(0, 14)),
+          color: Colors.black.withValues(alpha: 0.22),
+          blurRadius: 28,
+          offset: const Offset(0, 14),
+        ),
       ],
     );
   }

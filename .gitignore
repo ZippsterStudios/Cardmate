@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local engine downloads for offline teacher training
+/tools/stockfish/
+
 # Symbolication related
 app.*.symbols
 

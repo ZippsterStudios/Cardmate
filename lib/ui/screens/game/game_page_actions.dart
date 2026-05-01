@@ -20,9 +20,11 @@ extension _GamePageActions on _GamePageState {
     _skipNotice = null;
     _message = 'White to move';
     _lastMove = null;
+    _reviewIndex = null;
     _capturedWhite.clear();
     _capturedBlack.clear();
     _moveLog.clear();
+    _history.clear();
     _botThinking = false;
     _autoDrawing = false;
     _awaitingSkipAcknowledgement = false;
@@ -33,6 +35,8 @@ extension _GamePageActions on _GamePageState {
   void _drawCard() {
     if (!_canHumanAct()) return;
     final player = _currentPlayer();
+    final turnNumber = _controller.state.turnNumber;
+    final before = copyBoard(_controller.state.board);
     final card = _controller.drawCard();
     final skipped = _controller.awaitingDraw;
     _update(() {
@@ -43,6 +47,14 @@ extension _GamePageActions on _GamePageState {
       _flipToken++;
       _message =
           skipped ? _skippedTurnMessage(player) : '$player drew ${card.name}';
+      if (skipped) {
+        _recordSkippedTurn(
+          player: player,
+          turnNumber: turnNumber,
+          card: card,
+          before: before,
+        );
+      }
     });
     if (skipped) {
       return;
@@ -77,9 +89,22 @@ extension _GamePageActions on _GamePageState {
   }
 
   Future<void> _playMove(Move move) async {
+    final player = _currentPlayer();
+    final turnNumber = _controller.state.turnNumber;
+    final card = _controller.state.activeCard;
+    final before = copyBoard(_controller.state.board);
     final result = _controller.playMove(move);
+    if (result.move != null && !result.gameOver) {
+      await _promotePawnIfNeeded(result.move!, human: true);
+    }
     _update(() {
-      _recordMove(result.move ?? move);
+      _recordMove(
+        result.move ?? move,
+        player: player,
+        turnNumber: turnNumber,
+        card: card,
+        before: before,
+      );
       _selected = null;
       _skipNotice = null;
       _awaitingSkipAcknowledgement = false;
@@ -91,27 +116,13 @@ extension _GamePageActions on _GamePageState {
         _displayCard = null;
         _message = '${_currentPlayer()} to move';
       }
+      _enterReviewIfGameOver();
     });
-    if (result.move != null && !result.gameOver) {
-      await _promotePawnIfNeeded(result.move!, human: true);
-    }
     if (_usesComputerOpponent) {
       _runBotIfNeeded();
     } else if (_controller.awaitingDraw && !_controller.state.isGameOver) {
       _scheduleHumanAutoDraw();
     }
-  }
-
-  void _recordMove(Move move) {
-    _lastMove = move;
-    final captured = move.capturedPiece;
-    if (captured != null) {
-      captured.isWhite
-          ? _capturedWhite.add(captured)
-          : _capturedBlack.add(captured);
-    }
-    _moveLog.insert(0, '${move.piece.isWhite ? 'White' : 'Black'}  $move');
-    if (_moveLog.length > 6) _moveLog.removeLast();
   }
 
   bool _canHumanAct() {
@@ -126,71 +137,5 @@ extension _GamePageActions on _GamePageState {
     return !_botThinking &&
         !_awaitingSkipAcknowledgement &&
         (!_usesComputerOpponent || _controller.state.isWhiteTurn);
-  }
-
-  void _scheduleHumanAutoDraw() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _autoDrawForHuman();
-    });
-  }
-
-  Future<void> _autoDrawForHuman() async {
-    if (_autoDrawing || !_canHumanAct()) return;
-    final token = _gameToken;
-    _autoDrawing = true;
-    await Future<void>.delayed(const Duration(milliseconds: 520));
-    if (!mounted || token != _gameToken) {
-      _autoDrawing = false;
-      return;
-    }
-    if (_canHumanAct()) _drawCard();
-    _autoDrawing = false;
-  }
-
-  void _acknowledgeSkippedTurn() {
-    if (!_awaitingSkipAcknowledgement || _controller.state.isGameOver) return;
-    _update(() {
-      _awaitingSkipAcknowledgement = false;
-      _skipNotice = null;
-    });
-    if (_usesComputerOpponent && !_controller.state.isWhiteTurn) {
-      _runBotIfNeeded();
-    } else {
-      _scheduleHumanAutoDraw();
-    }
-  }
-
-  String _skippedTurnMessage(String player) {
-    return "$player can't move. Press OK to skip turn.";
-  }
-
-  String _skippedTurnExplanation(String player, game_card.Card card) {
-    return "$player can't move with ${card.name}. No legal moves match this "
-        "card's rule on the current board, so the turn is skipped.";
-  }
-
-  Future<void> _promotePawnIfNeeded(
-    Move move, {
-    required bool human,
-  }) async {
-    if (!_isPromotionMove(move)) return;
-    final type = human
-        ? await showDialog<PieceType>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const PromotionDialog(),
-          )
-        : PieceType.queen;
-    if (!mounted || type == null) return;
-    _controller.promotePawn(move.to, type);
-    _update(() {
-      _message =
-          human ? 'Pawn promoted to ${type.name}' : 'Black promoted a pawn';
-    });
-  }
-
-  bool _isPromotionMove(Move move) {
-    return move.piece.type == PieceType.pawn &&
-        (move.to.y == 0 || move.to.y == 7);
   }
 }

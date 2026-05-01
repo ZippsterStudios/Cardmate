@@ -3,7 +3,7 @@ part of 'game_page.dart';
 extension _GamePageBot on _GamePageState {
   Future<void> _loadBot() async {
     if (!_usesComputerOpponent) return;
-    final bot = await BlackBot.load();
+    final bot = await BlackBot.load(difficulty: widget.botDifficulty);
     if (!mounted) return;
     _update(() {
       _blackBot = bot;
@@ -32,6 +32,8 @@ extension _GamePageBot on _GamePageState {
     if (!_isCurrentBotTurn(token)) return;
 
     final player = _currentPlayer();
+    final turnNumber = _controller.state.turnNumber;
+    final before = copyBoard(_controller.state.board);
     final card = _controller.drawCard();
     final skipped = _controller.awaitingDraw;
     _update(() {
@@ -41,6 +43,14 @@ extension _GamePageBot on _GamePageState {
       _flipToken++;
       _message =
           skipped ? _skippedTurnMessage(player) : '$player drew ${card.name}';
+      if (skipped) {
+        _recordSkippedTurn(
+          player: player,
+          turnNumber: turnNumber,
+          card: card,
+          before: before,
+        );
+      }
     });
 
     if (skipped) {
@@ -52,6 +62,10 @@ extension _GamePageBot on _GamePageState {
 
     await Future<void>.delayed(const Duration(milliseconds: 1750));
     while (_isCurrentBotTurn(token) && !_controller.awaitingDraw) {
+      final player = _currentPlayer();
+      final turnNumber = _controller.state.turnNumber;
+      final card = _controller.state.activeCard;
+      final before = copyBoard(_controller.state.board);
       final result = _controller.playMove(
         _blackBot.chooseMove(_controller.state, _controller.validMoves),
       );
@@ -59,12 +73,21 @@ extension _GamePageBot on _GamePageState {
         await _promotePawnIfNeeded(result.move!, human: false);
       }
       _update(() {
-        if (result.move != null) _recordMove(result.move!);
+        if (result.move != null) {
+          _recordMove(
+            result.move!,
+            player: player,
+            turnNumber: turnNumber,
+            card: card,
+            before: before,
+          );
+        }
         _message = result.gameOver
             ? '${_winner()} wins by king capture'
             : result.extraMoveGranted
                 ? 'Black earned another move'
                 : 'Black played. White to move';
+        _enterReviewIfGameOver();
       });
       if (result.turnEnded || result.gameOver) break;
       await Future<void>.delayed(const Duration(milliseconds: 900));

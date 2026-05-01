@@ -38,11 +38,15 @@ class SelfPlayConfig {
 class SelfPlayDecision {
   final List<double> encodedState;
   final List<double> policyTarget;
+  final int moveIndex;
+  final List<int> legalMoveIndexes;
   final bool playerIsWhite;
 
   const SelfPlayDecision({
     required this.encodedState,
     required this.policyTarget,
+    required this.moveIndex,
+    required this.legalMoveIndexes,
     required this.playerIsWhite,
   });
 }
@@ -70,9 +74,12 @@ SelfPlayGame selfPlay(AiModel model, SelfPlayConfig config) {
     manager.playTurn(state, (currentState, validMoves) {
       final selected =
           _selectMove(model, currentState, validMoves, config, random);
+      final moveIndex = moveToIndex(selected);
       decisions.add(SelfPlayDecision(
         encodedState: encodeGameState(currentState).values,
-        policyTarget: oneHotMovePolicy(moveToIndex(selected)),
+        policyTarget: oneHotMovePolicy(moveIndex),
+        moveIndex: moveIndex,
+        legalMoveIndexes: validMoves.map(moveToIndex).toList(),
         playerIsWhite: currentState.isWhiteTurn,
       ));
       return selected;

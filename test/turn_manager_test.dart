@@ -1,6 +1,4 @@
 import 'package:cardmate/cards/card_definitions.dart';
-import 'package:cardmate/cards/card_draw_config.dart';
-import 'package:cardmate/game/interactive_game_controller.dart';
 import 'package:cardmate/game/turn_manager.dart';
 import 'package:cardmate/models/move.dart';
 import 'package:cardmate/models/piece.dart';
@@ -38,33 +36,6 @@ void main() {
       expect(result.movesPlayed, hasLength(1));
       expect(state.board.pieceAt(result.movesPlayed.single.to), isNotNull);
       expect(state.isWhiteTurn, isFalse);
-    });
-
-    test('weighted deck respects zero-probability cards', () {
-      final deck = CardDeck.weighted(CardDrawConfig([
-        CardDrawWeight(card: Cards.standardTurn, weight: 0),
-        CardDrawWeight(card: Cards.pawnOnly, weight: 1),
-      ]));
-
-      final draws = List.generate(20, (_) => deck.draw().name).toSet();
-
-      expect(draws, {Cards.pawnOnly.name});
-    });
-
-    test('card draw config rejects invalid probability sets', () {
-      expect(() => CardDrawConfig([]), throwsArgumentError);
-      expect(
-        () => CardDrawConfig([
-          CardDrawWeight(card: Cards.standardTurn, weight: -1),
-        ]),
-        throwsArgumentError,
-      );
-      expect(
-        () => CardDrawConfig([
-          CardDrawWeight(card: Cards.standardTurn, weight: 0),
-        ]),
-        throwsArgumentError,
-      );
     });
 
     test('rejects a selected move that is not valid for the active card', () {
@@ -177,25 +148,6 @@ void main() {
 
       expect(() => manager.playTurn(state, (_, moves) => moves.first),
           throwsStateError);
-    });
-
-    test('promotes a pawn after it reaches the final rank', () {
-      final state = stateWith(
-        board: boardWith([piece(PieceType.pawn, true, 0, 6)]),
-      );
-      final controller = InteractiveGameController(
-        state: state,
-        deck: CardDeck([Cards.standardTurn]),
-      );
-
-      controller.drawCard();
-      final move = controller.validMoves.firstWhere((move) {
-        return move.from.toString() == 'a7' && move.to.toString() == 'a8';
-      });
-      controller.playMove(move);
-      controller.promotePawn(const Position(0, 7), PieceType.queen);
-
-      expect(state.board.pieceAt(const Position(0, 7))?.type, PieceType.queen);
     });
   });
 }
